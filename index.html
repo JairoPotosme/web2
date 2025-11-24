@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Movimiento de Rotación del Cuerpo Rígido — Recurso Didáctico</title>
+  <meta name="description" content="Recurso didáctico interactivo sobre el movimiento de rotación del cuerpo rígido. Diseño académico elegante, accesible y listo para publicar." />
+  <meta author = "Jairo" content = "Jairo, Ixel,Zahid">
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --azul-noche: #07105c;
+      --azul-medio: #1E3A5F;
+      --amarillo: #ffb700e3;
+      --amarillo-claro: #FFF4D2;
+      --gris-claro: #F8FAFC;
+      --blanco: #FFFFFF;
+      --texto: #1E293B;
+      --muted: #64748B;
+      --radius: 16px;
+      --radius-sm: 12px;
+      --shadow-sm: 0 4px 12px rgba(10, 29, 55, 0.08);
+      --shadow-md: 0 10px 30px rgba(10, 29, 55, 0.12);
+      --shadow-lg: 0 20px 50px rgba(10, 29, 55, 0.15);
+      --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: linear-gradient(135deg, #E0EAF5 0%, #FFFFFF 70%);
+      color: var(--texto);
+      line-height: 1.6;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: 
+        radial-gradient(circle at 15% 15%, rgba(10, 29, 55, 0.03), transparent 12%),
+        radial-gradient(circle at 85% 85%, rgba(10, 29, 55, 0.03), transparent 12%);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .wrap {
+      max-width: 1150px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    /* Header Fijo */
+    .site-header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      background: var(--azul-noche);
+      color: white;
+      padding: 1rem 0;
+      z-index: 1000;
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+      color: rgb(255, 255, 255);
+    }
+
+    .logo {
+      width: 48px; height: 48px;
+      background: var(--amarillo);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(255, 184, 0, 0.3);
+    }
+
+    .logo svg {
+      width: 28px; height: 28px;
+      fill: var(--azul-noche);
+    }
+
+    .brand h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.25rem;
+      margin: 0;
+      font-weight: 700;
+    }
+
+    .brand p {
+      font-size: 0.75rem;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+
+    .topnav {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .topnav a {
+      color: white;
+      text-decoration: none;
+      padding: 0.5rem 1rem;
+      border-radius: 10px;
+      font-weight: 500;
+      font-size: 0.95rem;
+      transition: var(--transition);
+    }
+
+    .topnav a:hover, .topnav a:focus {
+      background: rgba(255, 255, 255, 0.15);
+      outline: none;
+    }
+
+    /* Hero */
+    .hero {
+      margin-top: 100px;
+      background: white;
+      border-radius: var(--radius);
+      padding: 2.5rem;
+      border: 1px solid rgba(10, 29, 55, 0.08);
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 6px;
+      background: linear-gradient(90deg, var(--azul-noche), var(--amarillo), var(--azul-noche));
+      border-radius: var(--radius) var(--radius) 0 0;
+    }
+
+    .intro h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.1rem;
+      color: var(--azul-noche);
+      margin-bottom: 0.75rem;
+      line-height: 1.2;
+    }
+
+    .intro p {
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 720px;
+    }
+
+    /* Secciones */
+    .sections {
+      display: grid;
+      gap: 1.75rem;
+      margin-top: 2rem;
+    }
+
+    .card {
+      background: white;
+      padding: 1.75rem 2rem;
+      border-radius: var(--radius);
+      border: 1px solid rgba(10, 29, 55, 0.06);
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      transform: translateY(30px);
+      transition: all 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    .card.revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .card h3 {
+      font-family: 'Playfair Display', serif;
+      color: var(--azul-noche);
+      font-size: 1.5rem;
+      margin-bottom: 0.75rem;
+      position: relative;
+      padding-bottom: 0.5rem;
+    }
+
+    .card h3::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0;
+      width: 60px;
+      height: 3px;
+      background: var(--amarillo);
+      border-radius: 2px;
+    }
+
+    /* Ecuaciones */
+    .equations {
+      background: var(--gris-claro);
+      padding: 1rem;
+      border-radius: var(--radius-sm);
+      border: 1px dashed rgba(10, 29, 55, 0.12);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.95rem;
+      margin-top: 1rem;
+    }
+
+    .equations .row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.35rem 0;
+      border-bottom: 1px solid rgba(10, 29, 55, 0.08);
+    }
+
+    .equations .row:last-child {
+      border-bottom: none;
+    }
+
+    .equations strong {
+      color: var(--azul-medio);
+      font-weight: 600;
+    }
+
+    /* Diagramas */
+    .examples {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+      margin-top: 1.25rem;
+    }
+
+    .diagram {
+      background: white;
+      padding: 1.5rem;
+      border-radius: var(--radius);
+      border: 1px solid rgba(10, 29, 55, 0.06);
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+    }
+
+    .diagram:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .diagram h4 {
+      font-family: 'Playfair Display', serif;
+      color: var(--azul-noche);
+      font-size: 1.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .diagram svg {
+      width: 100%;
+      height: auto;
+      max-height: 180px;
+      filter: drop-shadow(0 4px 8px rgba(10, 29, 55, 0.1));
+    }
+
+    .diagram figcaption {
+      margin-top: 1rem;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    .diagram figcaption strong {
+      color: var(--azul-noche);
+    }
+
+    .diagram p {
+      margin: 0.4rem 0;
+      font-size: 0.95rem;
+    }
+
+    .svg-door .hinge { fill: #E2E8F0; stroke: #94A3B8; stroke-width: 1.5; }
+    .svg-door .door-face { fill: #FBFCFD; stroke: #CBD5E1; stroke-width: 1.5; }
+    .svg-wheel .rim { fill: #FFFFFF; stroke: #94A3B8; stroke-width: 2; }
+    .svg-wheel .spokes { stroke: #64748B; stroke-width: 1.8; }
+
+    /* Interactividad */
+    .interactive {
+      margin-top: 1.5rem;
+      padding: 2rem;
+      background: var(--gris-claro);
+      border-radius: var(--radius);
+      border: 1px solid rgba(10, 29, 55, 0.08);
+      text-align: center;
+    }
+
+    .display-area {
+      width: 100%;
+      max-width: 420px;
+      height: 420px;
+      margin: 0 auto 1.5rem;
+      background: white;
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-lg) inset;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(10, 29, 55, 0.1);
+    }
+
+    .rotor {
+      width: 260px;
+      height: 18px;
+      background: linear-gradient(90deg, var(--azul-noche), var(--azul-medio));
+      border-radius: 9px;
+      position: relative;
+      box-shadow: 0 8px 20px rgba(10, 29, 55, 0.2);
+      transition: var(--transition);
+    }
+
+    .hub {
+      width: 48px;
+      height: 48px;
+      background: var(--amarillo);
+      border-radius: 50%;
+      position: absolute;
+      left: 50%; top: 50%;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 6px 16px rgba(255, 184, 0, 0.4);
+      z-index: 10;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 0.75rem 1.25rem;
+      border: none;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      font-size: 0.95rem;
+      min-width: 130px;
+    }
+
+    .btn-primary {
+      background: var(--azul-noche);
+      color: white;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-primary:hover {
+      background: #081526;
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--azul-noche);
+      border: 2px solid var(--azul-noche);
+    }
+
+    .btn-ghost:hover {
+      background: var(--azul-noche);
+      color: white;
+    }
+
+    .btn-accent {
+      background: var(--amarillo-claro);
+      color: var(--azul-noche);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-accent::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--amarillo);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .btn-accent:hover::after {
+      opacity: 0.2;
+    }
+
+    .speed {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 260px;
+      height: 8px;
+      background: #CBD5E1;
+      border-radius: 4px;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      background: var(--amarillo);
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(255, 184, 0, 0.4);
+    }
+
+    output {
+      font-weight: 600;
+      color: var(--azul-noche);
+      min-width: 60px;
+    }
+
+    .site-footer {
+      margin-top: 4rem;
+      padding: 3rem 0 2rem;
+      background: linear-gradient(to top, var(--azul-noche), #0f2a4d);
+      color: white;
+      text-align: center;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 -10px 30px rgba(10, 29, 55, 0.15);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .footer-logo {
+      width: 40px; height: 40px;
+      background: var(--amarillo);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .footer-logo svg {
+      width: 24px; height: 24px;
+      fill: var(--azul-noche);
+    }
+
+    .footer-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin: 0.5rem 0;
+    }
+
+    .authors {
+      display: flex;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      font-weight: 500;
+      font-size: 1rem;
+    }
+
+    .author {
+      color: rgba(255, 255, 255, 0.9);
+      transition: color 0.2s;
+    }
+
+    .author:hover {
+      color: var(--amarillo);
+    }
+
+    .copyright {
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.7);
+      margin-top: 1rem;
+    }
+
+    @media (max-width: 900px) {
+      .hero { padding: 2rem; margin-top: 90px; }
+      .intro h2 { font-size: 1.8rem; }
+      .display-area { height: 340px; }
+      .rotor { width: 200px; }
+    }
+
+    @media (max-width: 600px) {
+      .topnav { display: none; }
+      .controls { flex-direction: column; align-items: center; }
+      .speed { flex-direction: column; }
+      input[type="range"] { width: 100%; }
+      .authors { flex-direction: column; gap: 0.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-header" role="banner">
+    <div class="wrap header-inner">
+      <a href="#" class="brand">
+        <div class="logo">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="12" cy="12" r="9" fill="currentColor"/>
+            <path d="M12 3v9l6 6" stroke="#0A1D37" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Movimiento de Rotación</h1>
+          <p>Cuerpo Rígido — Recurso didáctico</p>
+        </div>
+      </a>
+      <nav class="topnav" role="navigation">
+        <a href="#definicion">Definición</a>
+        <a href="#teoria">Teoría</a>
+        <a href="#ejemplos-estaticos">Ejemplos</a>
+        <a href="#calculadora-grafico">Calculadora</a>
+        <a href="#ejemplo-dinamico">Dinámico</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="intro">
+        <h2 id="hero-title">Movimiento de Rotación del Cuerpo Rígido</h2>
+        <p>En este recurso ampliado encontrarás teoría, fórmulas, ejemplos resueltos con números reales, una calculadora interactiva y una simulación dinámica. Se usan unidades cotidianas: kg, cm, rpm, N, N·m, grados.</p>
+      </div>
+
+      <div class="sections">
+
+        <!-- Definición -->
+        <section id="definicion" class="card">
+          <h3>Definición</h3>
+          <p>El movimiento de rotación del cuerpo rígido se produce cuando todos los puntos del cuerpo describen trayectorias circulares alrededor de un eje común. Aquí se presenta la descripción en términos de magnitudes angulares y su relación con la cinemática y dinámica lineal.</p>
+        </section>
+
+        <!-- Teoría -->
+        <section id="teoria" class="card">
+          <h3>Teoría ampliada</h3>
+          <p>Conceptos clave:</p>
+          <ul>
+            <li><strong>Ángulo (θ)</strong>: posición angular, usualmente en grados (°) o radianes (rad).</li>
+            <li><strong>Velocidad angular (ω)</strong>: cambio de ángulo por unidad de tiempo. En unidades cotidianas podemos usar <em>rpm</em> (revoluciones por minuto) o grados/s. Relación: <code>ω_rad = rpm × 2π/60</code>.</li>
+            <li><strong>Aceleración angular (α)</strong>: cambio de la velocidad angular por unidad de tiempo (ej.: grados/s²).</li>
+            <li><strong>Momento de inercia (I)</strong>: análogo de la masa para rotación; depende de la distribución de masa respecto al eje (unidades: kg·m²).</li>
+            <li><strong>Torque o momento (τ)</strong>: fuerza aplicada multiplicada por la distancia al eje (τ = F·r), unidades cotidianas: N·m o N·cm.</li>
+            <li><strong>Energía rotacional</strong>: <code>K = 1/2 I ω²</code>.</li>
+          </ul>
+
+          <div class="equations">
+            <div class="row"><span>ω (rad/s)</span><strong>ω = rpm·(2π/60)</strong></div>
+            <div class="row"><span>v tangencial</span><strong>v = r·ω</strong></div>
+            <div class="row"><span>Torque</span><strong>τ = F·r</strong></div>
+            <div class="row"><span>Ecuación dinámica</span><strong>τ = I·α</strong></div>
+          </div>
+        </section>
+
+        <!-- Ejemplos Estáticos -->
+        <section id="ejemplos-estaticos" class="card">
+          <h3>Ejemplos aplicados — Soluciones paso a paso</h3>
+
+          <div class="examples">
+            <article class="diagram">
+              <h4>Ejemplo 1 — Puerta girando sobre sus bisagras</h4>
+              <svg class="svg-door" viewBox="0 0 320 200" role="img" aria-labelledby="door-svg-title">
+                <title id="door-svg-title">Diagrama: puerta con bisagras y fuerza en el picaporte</title>
+                <g transform="translate(40,20)">
+                  <rect class="door-face" x="0" y="0" width="200" height="160" rx="4" />
+                  <circle class="hinge" cx="0" cy="20" r="6" />
+                  <circle class="hinge" cx="0" cy="80" r="6" />
+                  <circle class="hinge" cx="0" cy="140" r="6" />
+                  <circle cx="180" cy="80" r="6" fill="#FFB800" stroke="#cc8f00" stroke-width="1" />
+                  <line x1="180" y1="80" x2="220" y2="80" stroke="#cc8f00" stroke-width="2" marker-end="url(#arrow)" />
+                </g>
+                <defs>
+                  <marker id="arrow" markerWidth="10" markerHeight="10" refX="0" refY="3" orient="auto">
+                    <path d="M0,0 L0,6 L9,3 z" fill="#cc8f00" />
+                  </marker>
+                </defs>
+              </svg>
+              <figcaption>
+                <strong>Planteamiento:</strong> Puerta de 20 kg, L = 90 cm, F = 30 N en picaporte.<br>
+                <strong>I ≈ 5.4 kg·m²</strong>, <strong>τ = 27 N·m</strong>, <strong>α ≈ 5.0 rad/s²</strong> (286.5 °/s²).
+              </figcaption>
+            </article>
+
+            <article class="diagram">
+              <h4>Ejemplo 2 — Rueda de bicicleta</h4>
+              <svg class="svg-wheel" viewBox="0 0 320 200" role="img">
+                <title>Diagrama: rueda con radio y centro</title>
+                <g transform="translate(30,10)">
+                  <circle class="rim" cx="140" cy="90" r="70" />
+                  <circle cx="140" cy="90" r="10" fill="#dbeafe" stroke="#94A3B8" stroke-width="1"/>
+                  <g class="spokes">
+                    <line x1="140" y1="90" x2="210" y2="90" class="spokes"/>
+                    <line x1="140" y1="90" x2="90" y2="34" class="spokes"/>
+                    <line x1="140" y1="90" x2="90" y2="146" class="spokes"/>
+                  </g>
+                  <line x1="140" y1="90" x2="210" y2="90" stroke="#94A3B8" stroke-width="1" stroke-dasharray="4 4"/>
+                  <text x="216" y="94" font-size="12" fill="#64748B">r</text>
+                </g>
+              </svg>
+              <figcaption>
+                <strong>I ≈ 0.2312 kg·m²</strong>, <strong>ω = 6.28 rad/s</strong> a 60 rpm.<br>
+                <strong>K ≈ 4.56 J</strong> de energía rotacional.
+              </figcaption>
+            </article>
+          </div>
+        </section>
+
+        <!-- Calculadora SIN GRÁFICO -->
+        <section id="calculadora-grafico" class="card">
+          <h3>Calculadora Interactiva</h3>
+          <p style="color:var(--muted); margin-bottom: 1rem;">Ingresa los datos y presiona <strong>Calcular Velocidad</strong>.</p>
+
+          <div class="interactive">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+              <div>
+                <label for="masa">Masa (kg):</label>
+                <input id="masa" type="number" value="5" min="0.1" step="0.1" style="width:100%; padding:0.5rem; border-radius:8px; border:1px solid #cbd5e1;">
+              </div>
+              <div>
+                <label for="radio">Radio (cm):</label>
+                <input id="radio" type="number" value="30" min="1" step="1" style="width:100%; padding:0.5rem; border-radius:8px; border:1px solid #cbd5e1;">
+              </div>
+              <div>
+                <label for="torque">Torque (N·cm):</label>
+                <input id="torque" type="number" value="900" min="0" step="10" style="width:100%; padding:0.5rem; border-radius:8px; border:1px solid #cbd5e1;">
+              </div>
+              <div>
+                <label for="tiempo">Tiempo (s):</label>
+                <input id="tiempo" type="number" value="2" min="0.1" step="0.1" style="width:100%; padding:0.5rem; border-radius:8px; border:1px solid #cbd5e1;">
+              </div>
+            </div>
+
+            <div class="controls">
+              <button id="calcularBtn" class="btn btn-primary">Calcular Velocidad</button>
+            </div>
+
+            <div style="background:var(--gris-claro); padding:1rem; border-radius:var(--radius-sm); margin-top:1rem; font-family:'JetBrains Mono', monospace; font-size:0.9rem; text-align:left;">
+              <div id="pasos" style="color:var(--muted);"></div>
+              <div style="margin-top:0.75rem; color:var(--azul-noche); font-weight:600;">
+                <span>ω final: <span id="omegaFinal">0</span> rad/s → <span id="rpmFinal">0</span> rpm</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Simulación con GRÁFICO MINIMALISTA (SIN EJES) -->
+       <h3>Simulación interactiva: Disco giratorio con torque constante</h3>
+
+<!-- Contexto del ejercicio -->
+<p>
+  <strong>Ejercicio:</strong> Un disco rígido de masa <strong>m = 5 kg</strong> y radio <strong>R = 0.2 m</strong> está inicialmente en reposo. 
+  Se aplica un torque constante <strong>τ = 2 N·m</strong> durante <strong>4 s</strong>.<br><br>
+  <strong>Preguntas:</strong>
+  <ol>
+    <li>Calcula la aceleración angular <strong>α</strong> del disco.</li>
+    <li>Determina la velocidad angular final <strong>ω<sub>f</sub></strong>.</li>
+    <li>Calcula el desplazamiento angular <strong>θ</strong> durante ese tiempo.</li>
+  </ol>
+  Ingresa tus propios datos para experimentar con diferentes masas, radios, torques y tiempos.
+</p>
+
+<div style="display:flex; flex-direction:column; align-items:center; gap:15px; margin-top:20px;">
+
+  <!-- Inputs de datos -->
+  <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap:10px; width:100%; max-width:400px;">
+    <div>
+      <label for="masaRueda">Masa (kg):</label>
+      <input type="number" id="masaRueda" value="5" min="0.1" step="0.1" style="width:100%; padding:0.4rem;">
+    </div>
+    <div>
+      <label for="radioRueda">Radio (m):</label>
+      <input type="number" id="radioRueda" value="0.2" min="0.01" step="0.01" style="width:100%; padding:0.4rem;">
+    </div>
+    <div>
+      <label for="torqueRueda">Torque (N·m):</label>
+      <input type="number" id="torqueRueda" value="2" min="0" step="0.1" style="width:100%; padding:0.4rem;">
+    </div>
+    <div>
+      <label for="tiempoRueda">Tiempo (s):</label>
+      <input type="number" id="tiempoRueda" value="4" min="0.1" step="0.1" style="width:100%; padding:0.4rem;">
+    </div>
+  </div>
+
+  <div style="display:flex; gap:10px; margin-top:10px;">
+    <button id="calcularRueda" class="btn btn-primary">Calcular y Rotar</button>
+    <button id="restablecerRueda" class="btn btn-secondary">Restablecer</button>
+  </div>
+
+  <!-- Canvas -->
+  <canvas id="ruedaCanvas" width="250" height="250" style="border:1px solid #ccc; border-radius:10px;"></canvas>
+
+  <!-- Datos dinámicos -->
+  <div id="datosRotacion" style="text-align:center; font-size:14px;">
+    <p><strong>Aceleración angular α:</strong> <span id="alpha">0</span> rad/s²</p>
+    <p><strong>Velocidad angular ω<sub>f</sub>:</strong> <span id="omega">0</span> rad/s</p>
+    <p><strong>Desplazamiento θ:</strong> <span id="theta">0</span> rad</p>
+  </div>
+
+</div>
+
+<script>
+const canvas = document.getElementById("ruedaCanvas");
+const ctx = canvas.getContext("2d");
+
+let angulo = 0;
+let omega = 0;
+let alpha = 0;
+let tiempo = 0;
+var ruedaAnimId = null;
+
+// Función para actualizar datos
+function actualizarDatos(alpha, omega, theta) {
+    document.getElementById("alpha").textContent = alpha.toFixed(2);
+    document.getElementById("omega").textContent = omega.toFixed(2);
+    document.getElementById("theta").textContent = theta.toFixed(2);
+}
+
+// Dibujar rueda
+function dibujarRueda(angulo) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Disco exterior
+    ctx.beginPath();
+    ctx.arc(125, 125, 100, 0, Math.PI * 2);
+    ctx.strokeStyle = "#333";
+    ctx.lineWidth = 4;
+    ctx.stroke();
+
+    // Marca de referencia
+    ctx.save();
+    ctx.translate(125,125);
+    ctx.rotate(angulo);
+    ctx.beginPath();
+    ctx.moveTo(0,0);
+    ctx.lineTo(100,0);
+    ctx.strokeStyle = "#d9534f";
+    ctx.lineWidth = 5;
+    ctx.stroke();
+    ctx.restore();
+}
+
+// Animación
+function animar() {
+    angulo += omega * 0.02; // aproximación simple
+    dibujarRueda(angulo);
+    ruedaAnimId = requestAnimationFrame(animar);
+}
+
+// Calcular α, ω y θ, luego animar
+document.getElementById("calcularRueda").addEventListener("click", () => {
+    const m = parseFloat(document.getElementById("masaRueda").value);
+    const r = parseFloat(document.getElementById("radioRueda").value);
+    const tau = parseFloat(document.getElementById("torqueRueda").value);
+    tiempo = parseFloat(document.getElementById("tiempoRueda").value);
+
+    const I = 0.5 * m * r * r; // Momento de inercia disco sólido
+    alpha = I > 0 ? tau / I : 0; // aceleración angular
+    omega = alpha * tiempo;      // velocidad angular final
+    const theta = 0.5 * alpha * tiempo * tiempo; // desplazamiento angular
+
+    actualizarDatos(alpha, omega, theta);
+
+    // Detener animación previa
+    if(animId) cancelAnimationFrame(animId);
+    animar();
+});
+
+// Botón de restablecer
+document.getElementById("restablecerRueda").addEventListener("click", () => {
+    document.getElementById("masaRueda").value = 5;
+    document.getElementById("radioRueda").value = 0.2;
+    document.getElementById("torqueRueda").value = 2;
+    document.getElementById("tiempoRueda").value = 4;
+
+    angulo = 0;
+    omega = 0;
+    alpha = 0;
+    actualizarDatos(0,0,0);
+
+    if(ruedaAnimId) cancelAnimationFrame(ruedaAnimId);
+    dibujarRueda(0);
+});
+
+// Inicializar dibujo
+dibujarRueda(0);
+</script>
+
+
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="wrap footer-inner">
+      <div class="footer-logo">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" r="9" fill="currentColor"/>
+          <path d="M12 3v9l6 6" stroke="#0A1D37" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h3 class="footer-title">Recurso Didáctico Educativo</h3>
+      <h4>UNIVERSIDAD NACIONAL DE INGENIERIA DE NICARAGUA</h4>
+      <div class="authors">
+        <span class="author">Jairo Sánchez Potosme</span>
+        <span class="author">Zahid Esquivel Lainez</span>
+        <span class="author">Ixel Ramírez Pérez</span>
+      </div>
+      <p class="copyright">© 2025. DERECHOS RESERVADOS.</p>
+    </div>
+  </footer>
+
+  <script>
+    // === SCROLL REVEAL ===
+    const cards = document.querySelectorAll('.card');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => entry.target.classList.add('revealed'), i * 150);
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+    cards.forEach(card => observer.observe(card));
+
+    // === ROTOR SIMULATION + GRÁFICO MINIMALISTA ===
+  const rotor = document.getElementById('rotor');
+  const toggleBtn = document.getElementById('toggleBtn');
+  const reverseBtn = document.getElementById('reverseBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const speedRange = document.getElementById('speedRange');
+  const speedOut = document.getElementById('speedOut');
+
+  let angle = 0, running = false, direction = 1, animId = null, lastTime = null;
+
+    function rpmToRadSec(rpm) { return rpm * (2 * Math.PI) / 60; }
+
+    function animate(timestamp) {
+      if (!lastTime) lastTime = timestamp;
+
+      const dt = (timestamp - lastTime) / 1000;
+      lastTime = timestamp;
+
+      const omega = rpmToRadSec(speedRange.value) * direction;
+      angle += omega * dt;
+      rotor.style.transform = `rotate(${angle * 180 / Math.PI}deg)`;
+      animId = requestAnimationFrame(animate);
+    }
+
+    function start() {
+      if (running) return;
+      running = true;
+      toggleBtn.textContent = 'Detener';
+      lastTime = null;
+      animId = requestAnimationFrame(animate);
+    }
+
+    function stop() {
+      if (!running) return;
+      running = false;
+      toggleBtn.textContent = 'Iniciar rotación';
+      cancelAnimationFrame(animId);
+    }
+
+    function reset() {
+      stop();
+      angle = 0;
+      rotor.style.transform = 'rotate(0deg)';
+      direction = 1;
+      speedRange.value = 60;
+      speedOut.textContent = '60 rpm';
+    }
+
+    toggleBtn.addEventListener('click', () => running ? stop() : start());
+    reverseBtn.addEventListener('click', () => direction *= -1);
+    resetBtn.addEventListener('click', reset);
+    speedRange.addEventListener('input', () => speedOut.textContent = `${speedRange.value} rpm`);
+    rotor.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        running ? stop() : start();
+      }
+    });
+
+    // Inicializar
+    speedOut.textContent = `${speedRange.value} rpm`;
+
+    // === CALCULADORA SIN GRÁFICO ===
+    const masaInput = document.getElementById('masa');
+    const radioInput = document.getElementById('radio');
+    const torqueInput = document.getElementById('torque');
+    const tiempoInput = document.getElementById('tiempo');
+    const calcularBtn = document.getElementById('calcularBtn');
+    const pasosDiv = document.getElementById('pasos');
+    const omegaFinalSpan = document.getElementById('omegaFinal');
+    const rpmFinalSpan = document.getElementById('rpmFinal');
+
+    function cmToM(cm) { return cm / 100; }
+    function calcularI(m, r_cm) {
+      const r = cmToM(r_cm);
+      return 0.5 * m * r * r;
+    }
+
+    function mostrarPasos() {
+      const m = parseFloat(masaInput.value);
+      const r_cm = parseFloat(radioInput.value);
+      const tau_Ncm = parseFloat(torqueInput.value);
+      const t = parseFloat(tiempoInput.value);
+
+      const r = cmToM(r_cm);
+      const tau = tau_Ncm / 100;
+      const I = calcularI(m, r_cm);
+      const alpha = I > 0 ? tau / I : 0;
+      const omega = alpha * t;
+      const rpm = omega * 60 / (2 * Math.PI);
+
+      const pasos = [
+        `1. Radio: r = ${r_cm} cm = ${r.toFixed(3)} m`,
+        `2. Torque: τ = ${tau_Ncm} N·cm = ${tau.toFixed(3)} N·m`,
+        `3. I = ½ × ${m} × (${r.toFixed(3)})² = ${I.toFixed(4)} kg·m²`,
+        `4. α = ${tau.toFixed(3)} / ${I.toFixed(4)} = ${alpha.toFixed(2)} rad/s²`,
+        `5. ω = ${alpha.toFixed(2)} × ${t} = ${omega.toFixed(2)} rad/s`,
+        `6. rpm = ${omega.toFixed(2)} × 9.549 = <strong>${rpm.toFixed(1)}</strong>`
+      ];
+
+      pasosDiv.innerHTML = pasos.map(p => `<div style="margin:0.3rem 0; padding-left:0.5rem; border-left:2px solid var(--amarillo);">${p}</div>`).join('');
+      omegaFinalSpan.textContent = omega.toFixed(2);
+      rpmFinalSpan.textContent = rpm.toFixed(1);
+    }
+
+    calcularBtn.addEventListener('click', mostrarPasos);
+    [masaInput, radioInput, torqueInput, tiempoInput].forEach(input => {
+      input.addEventListener('input', mostrarPasos);
+    });
+
+    // Inicializar calculadora
+    mostrarPasos();
+  </script>
+  
+</body>
+</html>
